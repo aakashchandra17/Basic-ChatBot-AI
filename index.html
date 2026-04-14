@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat App</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #e3f2fd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            width: 350px;
+            height: 500px;
+            background: #fff;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            background: #2196f3;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #chat {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .msg {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 8px;
+            max-width: 70%;
+        }
+
+        .me {
+            background: #bbdefb;
+            align-self: flex-end;
+        }
+
+        .other {
+            background: #e3f2fd;
+            align-self: flex-start;
+        }
+
+        .footer {
+            display: flex;
+            border-top: 1px solid #ccc;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1976d2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+    <div class="header">💬 Real-Time Chat</div>
+
+    <div id="chat"></div>
+
+    <div class="footer">
+        <input id="message" placeholder="Type message..." onkeypress="handleKey(event)">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+const socket = io("http://localhost:4000");
+
+let username = prompt("Enter your name:");
+
+// Send message
+function sendMessage() {
+    const input = document.getElementById('message');
+
+    if (input.value.trim() === "") return;
+
+    socket.emit('sendMessage', {
+        username: username,
+        message: input.value
+    });
+
+    input.value = "";
+}
+
+// Enter key
+function handleKey(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+}
+
+// Receive message
+socket.on('message', (msg) => {
+    const chat = document.getElementById('chat');
+
+    const div = document.createElement('div');
+    div.classList.add('msg');
+
+    if (msg.username === username) {
+        div.classList.add('me');
+    } else {
+        div.classList.add('other');
+    }
+
+    div.innerHTML = `<b>${msg.username}</b><br>${msg.message}`;
+    chat.appendChild(div);
+
+    chat.scrollTop = chat.scrollHeight;
+});
+</script>
+
+</body>
+</html>
